@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hutch Companies — Contract Opportunities</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0A0F1E;--ink2:#1E2740;--ink3:#3D4A66;--muted:#6B7899;
+  --border:#E2E6F0;--surface:#F5F7FC;--white:#fff;
+  --blue:#1547E8;--blue-lt:#EEF2FD;--blue-dk:#0F35B8;
+  --teal:#0B8F6B;--teal-lt:#E4F5F0;
+  --amber:#A85C00;--amber-lt:#FEF3E2;
+  --red:#B91C1C;--red-lt:#FEE2E2;
+  --violet:#6D28D9;--violet-lt:#EDE9FE;
+  --gray:#6B7280;--gray-lt:#F3F4F6;
+  --green:#166534;--green-lt:#DCFCE7;
+  --navy:#0A0F1E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Instrument Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh}
+
+/* HEADER */
+header{background:var(--ink);padding:0 1.5rem}
+.header-inner{max-width:1120px;margin:0 auto;padding:2rem 0 1.75rem;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:center}
+.eyebrow{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#5B8DEF;margin-bottom:8px}
+header h1{font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,32px);font-weight:700;color:#fff;letter-spacing:-.4px;margin-bottom:6px}
+header p{font-size:13px;color:#8A9BB8;max-width:460px;line-height:1.6}
+.stat-grid{display:flex;gap:1px;background:rgba(255,255,255,.08);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.si{padding:12px 18px;background:rgba(255,255,255,.04);text-align:center;min-width:58px}
+.si .n{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:#fff}
+.si .l{font-size:10px;color:#8A9BB8;letter-spacing:.5px;margin-top:2px}
+
+/* COMPANY BANNER — shown when a company is selected */
+.co-banner{display:none;background:linear-gradient(135deg,#1B2A4A 0%,#2E5FA3 100%);border-bottom:1px solid rgba(255,255,255,.1)}
+.co-banner.visible{display:block}
+.co-banner-inner{max-width:1120px;margin:0 auto;padding:.875rem 1.5rem;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.co-avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.co-info{flex:1;min-width:0}
+.co-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:#fff}
+.co-caps{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.co-stats{display:flex;gap:10px;flex-wrap:wrap}
+.co-stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:5px 10px;text-align:center}
+.co-stat .n{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff}
+.co-stat .l{font-size:10px;color:rgba(255,255,255,.6);letter-spacing:.3px}
+.btn-clear-co{padding:6px 14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:6px;font-size:12px;color:#fff;cursor:pointer;font-family:'Instrument Sans',sans-serif;transition:background .15s}
+.btn-clear-co:hover{background:rgba(255,255,255,.2)}
+
+/* CONTROLS */
+.controls-bar{background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.controls-inner{max-width:1120px;margin:0 auto;padding:.75rem 1.5rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:180px}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search-wrap input{width:100%;padding:8px 10px 8px 32px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'Instrument Sans',sans-serif;color:var(--ink);background:var(--surface);outline:none;transition:border .15s,box-shadow .15s}
+.search-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,71,232,.1);background:#fff}
+.filter-pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.fpill{padding:6px 12px;border-radius:20px;font-size:12px;font-family:'Instrument Sans',sans-serif;border:1px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.fpill:hover{border-color:var(--ink3);color:var(--ink)}
+.fpill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fpill.company-pill.on{background:linear-gradient(135deg,#1B2A4A,#2E5FA3);border-color:#2E5FA3}
+.pill-sep{width:1px;height:20px;background:var(--border);flex-shrink:0;margin:0 2px}
+.rcount{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+
+/* SORT BAR */
+.sort-bar{max-width:1120px;margin:0 auto;padding:.875rem 1.5rem .25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sort-label{font-size:12px;color:var(--muted)}
+.sort-btn{padding:4px 12px;border-radius:20px;font-size:12px;font-family:'Instrument Sans',sans-serif;border:1px solid var(--border);background:var(--white);color:var(--muted);cursor:pointer;transition:all .15s}
+.sort-btn.on{background:var(--surface);color:var(--ink);border-color:var(--ink3)}
+
+/* MAIN */
+.main{max-width:1120px;margin:0 auto;padding:.75rem 1.5rem 4rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.leg-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+/* CARD */
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;transition:box-shadow .2s,transform .15s;animation:fadeUp .3s ease both;position:relative}
+.card:hover{box-shadow:0 6px 24px rgba(10,15,30,.09);transform:translateY(-1px)}
+.card.closed-card{opacity:.55}
+.card.closed-card:hover{opacity:.75}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card-accent{height:3px}
+.accent-federal{background:var(--blue)}.accent-sled-state{background:var(--teal)}
+.accent-sled-local{background:var(--violet)}.accent-sled-edu{background:var(--amber)}
+
+/* MATCH SCORE RIBBON — shown in company view */
+.match-ribbon{display:none;position:absolute;top:10px;right:10px;z-index:2}
+.match-ribbon.visible{display:flex;align-items:center;gap:5px}
+.match-score{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;border:2px solid transparent;flex-shrink:0}
+.ms-5{background:var(--green-lt);color:var(--green);border-color:#86EFAC}
+.ms-4{background:var(--blue-lt);color:var(--blue);border-color:#93B8F9}
+.ms-3{background:var(--amber-lt);color:var(--amber);border-color:#FCD28A}
+.ms-2{background:var(--red-lt);color:var(--red);border-color:#FCA5A5;opacity:.7}
+.ms-1{background:var(--gray-lt);color:var(--gray);border-color:#D1D5DB;opacity:.6}
+.match-label{font-size:10px;font-weight:500;white-space:nowrap}
+.ml-5{color:var(--green)}.ml-4{color:var(--blue)}.ml-3{color:var(--amber)}.ml-2{color:var(--red)}.ml-1{color:var(--gray)}
+
+/* WHY THIS MATCHES box — shown in company view */
+.match-why{display:none;background:var(--green-lt);border-top:1px solid #A7F3D0;padding:8px 1.25rem;font-size:12px;color:var(--green);line-height:1.55}
+.match-why.visible{display:block}
+.match-why.why-3{background:var(--amber-lt);border-color:#FCD28A;color:var(--amber)}
+.match-why.why-low{background:var(--gray-lt);border-color:var(--border);color:var(--gray)}
+
+.card-body{padding:1rem 1.25rem 0}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.card-left{flex:1;min-width:0;padding-right:44px}/* space for match ribbon */
+.card-num{font-family:'Syne',sans-serif;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.card-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;color:var(--ink);line-height:1.3;margin-bottom:4px}
+.card-agency{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.card-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.status-badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.s-active{background:var(--teal-lt);color:var(--teal)}
+.s-sources{background:var(--amber-lt);color:var(--amber)}
+.s-rfi{background:var(--blue-lt);color:var(--blue)}
+.s-sole{background:var(--red-lt);color:var(--red)}
+.s-closed{background:var(--gray-lt);color:var(--gray)}
+.sol-num{font-family:monospace;font-size:10px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 7px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.mpill{font-size:11px;padding:2px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.mp-naics{background:#EEF2FD;color:#1547E8;border:1px solid #C7D4FB}
+.mp-type{background:var(--surface);color:var(--ink3);border:1px solid var(--border)}
+.mp-due{background:var(--teal-lt);color:var(--teal);border:1px solid #A3D9CC}
+.mp-due-urgent{background:var(--red-lt);color:var(--red);border:1px solid #FCA5A5}
+.mp-value{background:var(--amber-lt);color:var(--amber);border:1px solid #FCD28A}
+.mp-sb{background:var(--green-lt);color:var(--green);border:1px solid #86EFAC}
+.scope-text{font-size:12.5px;color:var(--ink3);line-height:1.65;padding:.5rem 0 .625rem;border-top:1px solid var(--border)}
+.scope-text strong{color:var(--ink2);font-weight:500}
+.caps-row{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:.75rem}
+.cap-tag{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--navy);color:#CBD5E8;letter-spacing:.1px}
+
+.notice-banner{padding:7px 1.25rem;font-size:11.5px;display:flex;align-items:center;gap:6px;border-top:1px solid var(--border)}
+.nb-sole{background:var(--red-lt);color:var(--red);border-color:#FCA5A5}
+.nb-restricted{background:var(--amber-lt);color:var(--amber);border-color:#FCD28A}
+.nb-closed{background:var(--gray-lt);color:var(--gray)}
+
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:.625rem 1.25rem;background:var(--surface);border-top:1px solid var(--border);flex-wrap:wrap}
+.footer-note{font-size:11px;color:var(--muted);line-height:1.5;flex:1;min-width:160px}
+.footer-actions{display:flex;gap:7px;flex-shrink:0;align-items:center}
+.btn-apply{padding:7px 16px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-size:12px;font-family:'Instrument Sans',sans-serif;font-weight:500;cursor:pointer;transition:background .15s;text-decoration:none;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-apply:hover{background:var(--blue-dk)}
+.btn-apply svg{width:12px;height:12px;flex-shrink:0}
+.btn-apply.closed-btn{background:var(--gray);cursor:default;pointer-events:none;opacity:.6}
+.btn-sol{padding:6px 11px;background:var(--white);color:var(--ink3);border:1px solid var(--border);border-radius:7px;font-size:11px;font-family:'Instrument Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:border-color .15s,color .15s}
+.btn-sol:hover{border-color:var(--ink3);color:var(--ink)}
+
+.empty-state{text-align:center;padding:4rem 1rem;color:var(--muted)}
+.empty-state svg{width:36px;height:36px;margin:0 auto 10px;display:block;opacity:.3}
+.empty-state p{font-size:14px}
+
+/* COMPANY SELECTOR MODAL */
+.co-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:none;align-items:flex-end;justify-content:center;padding:0}
+.co-modal-overlay.open{display:flex}
+@media(min-width:640px){.co-modal-overlay{align-items:center;padding:1.5rem}}
+.co-modal{background:var(--white);border-radius:16px 16px 0 0;padding:1.5rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+@media(min-width:640px){.co-modal{border-radius:16px}}
+.co-modal h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.co-modal p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.co-list{display:flex;flex-direction:column;gap:8px}
+.co-option{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s}
+.co-option:hover{border-color:var(--blue);background:var(--blue-lt)}
+.co-option.selected{border-color:var(--blue);background:var(--blue-lt)}
+.co-opt-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;flex-shrink:0}
+.co-opt-name{font-size:13px;font-weight:500;color:var(--ink)}
+.co-opt-caps{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.co-modal-actions{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.btn-modal-close{padding:8px 16px;background:var(--surface);color:var(--ink3);border:1px solid var(--border);border-radius:7px;font-size:13px;font-family:'Instrument Sans',sans-serif;cursor:pointer}
+.btn-modal-select{padding:8px 20px;background:var(--blue);color:#fff;border:none;border-radius:7px;font-size:13px;font-family:'Instrument Sans',sans-serif;font-weight:500;cursor:pointer}
+.btn-modal-select:hover{background:var(--blue-dk)}
+
+@media(max-width:600px){
+  .header-inner{grid-template-columns:1fr}
+  .stat-grid{display:none}
+  .card-left{padding-right:0}
+  .card-footer{flex-direction:column;align-items:flex-start}
+  .btn-apply{width:100%;justify-content:center}
+  header,.controls-inner,.main,.sort-bar{padding-left:1rem;padding-right:1rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow">Hutch Companies — GovCon Intelligence</div>
+      <h1>Contract Opportunities</h1>
+      <p>Curated Federal &amp; SLED contracts. Filter by company to see your personalized match scores and pursuit recommendations.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="si"><div class="n" id="stat-total">0</div><div class="l">Total</div></div>
+      <div class="si"><div class="n" id="stat-open">0</div><div class="l">Open</div></div>
+      <div class="si"><div class="n" id="stat-fed">0</div><div class="l">Federal</div></div>
+      <div class="si"><div class="n" id="stat-sled">0</div><div class="l">SLED</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- Company context banner -->
+<div class="co-banner" id="co-banner">
+  <div class="co-banner-inner">
+    <div class="co-avatar" id="co-banner-avatar"></div>
+    <div class="co-info">
+      <div class="co-name" id="co-banner-name"></div>
+      <div class="co-caps" id="co-banner-caps"></div>
+    </div>
+    <div class="co-stats">
+      <div class="co-stat"><div class="n" id="co-stat-strong">—</div><div class="l">Strong (4-5)</div></div>
+      <div class="co-stat"><div class="n" id="co-stat-mod">—</div><div class="l">Moderate (3)</div></div>
+      <div class="co-stat"><div class="n" id="co-stat-low">—</div><div class="l">Low (1-2)</div></div>
+    </div>
+    <button class="btn-clear-co" onclick="clearCompany()">✕ Clear filter</button>
+  </div>
+</div>
+
+<div class="controls-bar">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Search title, agency, NAICS, capability…" oninput="render()">
+    </div>
+    <div class="filter-pills" id="filter-pills">
+      <button class="fpill on" onclick="setFilter('all',this)">All</button>
+      <button class="fpill" onclick="setFilter('Federal',this)">Federal</button>
+      <button class="fpill" onclick="setFilter('SLED',this)">SLED</button>
+      <button class="fpill" onclick="setFilter('active',this)">Active / Open</button>
+      <button class="fpill" onclick="setFilter('urgent',this)">Due Soon</button>
+      <button class="fpill" onclick="setFilter('closed',this)">Closed</button>
+      <span class="pill-sep"></span>
+      <button class="fpill company-pill" onclick="openCoModal()" id="co-filter-btn">
+        🏢 Filter by Company
+      </button>
+    </div>
+    <span class="rcount" id="rcount"></span>
+  </div>
+</div>
+
+<div class="sort-bar" id="sort-bar" style="display:none">
+  <span class="sort-label">Sort by:</span>
+  <button class="sort-btn on" onclick="setSort('match',this)">Match score</button>
+  <button class="sort-btn" onclick="setSort('due',this)">Due date</button>
+  <button class="sort-btn" onclick="setSort('value',this)">Contract value</button>
+</div>
+
+<div class="main">
+  <div class="legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>Federal</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>SLED — State</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--violet)"></div>SLED — Local</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>SLED — Education</div>
+    <span style="width:1px;height:12px;background:var(--border);display:inline-block;margin:0 4px"></span>
+    <div class="leg-item" id="match-legend" style="display:none">
+      <div class="leg-dot" style="background:var(--green)"></div>Score 5 — Pursue aggressively &nbsp;
+      <div class="leg-dot" style="background:var(--blue)"></div>Score 4 — Strong pursuit &nbsp;
+      <div class="leg-dot" style="background:var(--amber)"></div>Score 3 — Selective &nbsp;
+      <div class="leg-dot" style="background:var(--gray)"></div>Score 1-2 — Low priority
+    </div>
+  </div>
+  <div id="grid"></div>
+</div>
+
+<!-- Company selector modal -->
+<div class="co-modal-overlay" id="co-modal" onclick="closeCoModal(event)">
+  <div class="co-modal">
+    <h3>Select your company</h3>
+    <p>Choose a company to see personalized match scores and pursuit recommendations for every opportunity.</p>
+    <div class="co-list" id="co-list"></div>
+    <div class="co-modal-actions">
+      <button class="btn-modal-close" onclick="document.getElementById('co-modal').classList.remove('open')">Cancel</button>
+      <button class="btn-modal-select" onclick="applyCompany()">View my opportunities →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── COMPANIES ─────────────────────────────────────────────────
+const COMPANIES = [
+  {
+    id:"bc", name:"Beyond Consultants LLC", initials:"BC",
+    color:"#E6F1FB", tcolor:"#0C447C",
+    naics:["541611","518210","541512","541519"],
+    caps:"Cybersecurity · AI/ML · PaaS/SaaS · DevSecOps · Compliance",
+    keywords:["cybersecurity","devsecops","ai","cloud","fedramp","cmmc","compliance","security","monitoring","azure","modernization","software"]
+  },
+  {
+    id:"ns", name:"Nerd Solutions", initials:"NS",
+    color:"#EAF3DE", tcolor:"#27500A",
+    naics:["541512","541611","541519"],
+    caps:"AI/ML · DevSecOps · Compliance · PaaS/SaaS",
+    keywords:["ai","machine learning","artificial intelligence","devsecops","cloud","saas","digital transformation","modernization","it consulting","platform","software"]
+  },
+  {
+    id:"te", name:"TangiblEmpact", initials:"TE",
+    color:"#EEEDFE", tcolor:"#3C3489",
+    naics:["541511","541512","541519"],
+    caps:"PaaS/SaaS · Data Analytics · Data Science · AI/ML",
+    keywords:["data analytics","data science","saas","platform","ai","database","reporting","dashboard","tracking","software","management system"]
+  },
+  {
+    id:"ds", name:"Downtown Strategy Group", initials:"DS",
+    color:"#FAEEDA", tcolor:"#633806",
+    naics:["541720","611430","541611","541613","541910"],
+    caps:"Strategic Planning · Training · Research · Program Management · Design",
+    keywords:["strategic planning","training","research","program management","consulting","workforce","advisory","accreditation","curriculum","evaluation","help desk","advising"]
+  },
+  {
+    id:"gv", name:"GOVAS Solution", initials:"GV",
+    color:"#E1F5EE", tcolor:"#085041",
+    naics:["541512","541511","541519","518210"],
+    caps:"Cybersecurity · AI/ML · Cloud Services · Managed Security",
+    keywords:["cybersecurity","security","cloud","ai","managed","monitoring","soc","cmmc","compliance","azure","software","it"]
+  },
+  {
+    id:"ks", name:"Keyspider", initials:"KS",
+    color:"#FAECE7", tcolor:"#712B13",
+    naics:["519290","513210","518210","541511","541512","541519"],
+    caps:"AI/ML · Search Technology · PaaS/SaaS · Knowledge Management",
+    keywords:["ai","search","knowledge management","saas","platform","software","data","analytics","servicenow","project management","information","routing"]
+  },
+  {
+    id:"el", name:"Eagle Lens Media, LLC", initials:"EL",
+    color:"#FBEAF0", tcolor:"#72243E",
+    naics:["512110","512191","541921"],
+    caps:"Video Production · Photography · Design · Media",
+    keywords:["video","media","photography","design","creative","training video","communications","marketing","website","visual","content"]
+  },
+  {
+    id:"ea", name:"Epic Art Universe", initials:"EA",
+    color:"#F1EFE8", tcolor:"#444441",
+    naics:["541430","541512","541511"],
+    caps:"UI/UX Design · Product Development · AI/ML · Agile",
+    keywords:["design","ux","ui","web design","website","product","branding","digital","accessibility","ada","cms","visual","creative","graphic"]
+  }
+];
+
+// ── SCORING LOGIC ─────────────────────────────────────────────
+function scoreMatch(company, contract) {
+  const haystack = [
+    contract.title, contract.scope, contract.caps.join(" "),
+    contract.naics, contract.type, contract.agency, contract.note
+  ].join(" ").toLowerCase();
+
+  let score = 1;
+  let reasons = [];
+  let gaps = [];
+
+  // NAICS match
+  const naicsHit = company.naics.some(n => contract.naics.replace(/\s/g,"").split(",").includes(n));
+  if (naicsHit) { score += 1.5; reasons.push("NAICS code match"); }
+  else gaps.push("NAICS not in company profile");
+
+  // Keyword match
+  let kwHits = 0;
+  company.keywords.forEach(kw => {
+    if (haystack.includes(kw.toLowerCase())) kwHits++;
+  });
+  if (kwHits >= 4) { score += 1.5; reasons.push(`Strong keyword alignment (${kwHits} matches)`); }
+  else if (kwHits >= 2) { score += 0.8; reasons.push(`Keyword alignment (${kwHits} matches)`); }
+  else if (kwHits === 1) { score += 0.3; }
+  else gaps.push("Low keyword alignment");
+
+  // Sole source / closed penalty
+  if (contract.soleSource || contract.closed) score = Math.min(score, 2);
+
+  // Clamp
+  score = Math.round(Math.min(5, Math.max(1, score)));
+
+  // Reason text
+  let why = "";
+  if (score === 5) why = `🟢 Excellent fit — ${reasons.join(", ")}. Pursue aggressively.`;
+  else if (score === 4) why = `🔵 Good fit — ${reasons.join(", ")}. Strong pursuit candidate.`;
+  else if (score === 3) why = `🟡 Moderate fit — ${reasons.join(", ")}. ${gaps.length ? "Gaps: " + gaps.join(", ") + "." : "Consider teaming."}`;
+  else if (score === 2) why = `🟠 Weak fit — limited alignment. ${gaps.join(", ")}.`;
+  else why = `⚪ Low priority — ${gaps.join(", ")}.`;
+
+  return { score, why };
+}
+
+// ── CONTRACTS DATA ────────────────────────────────────────────
+const contracts = [
+  {id:1,title:"Cloud-based Weather Intelligence Service",agency:"Dept of Defense — USAF",naics:"513210",type:"Federal",typeSlug:"federal",setaside:"",solNum:"N/A — Market Research Only",due:"May 13, 2026",urgent:false,closed:true,value:"TBD",status:"closed",statusLabel:"Closed",place:"Remote",scope:"AI-native global probabilistic weather forecasting platform with API and direct DoD system integration. Automated threshold-driven environmental alerting and overseas AOR mission assessments.",caps:["AI/ML","SaaS Platform","Weather Intelligence","API Integration","DoD Systems","Cloud"],applyUrl:"",applyLabel:"",solUrl:"",restricted:false,soleSource:false,note:"Deadline passed May 13, 2026. Monitor SAM.gov for follow-on RFP."},
+  {id:2,title:"ICT for Unmanned Surface Vessels (USV)",agency:"NAVWAR",naics:"541512",type:"Federal",typeSlug:"federal",setaside:"",solNum:"NAVWAR CSO N0003925S0001",due:"May 14, 2026",urgent:false,closed:true,value:"TBD — Prototyping potential",status:"closed",statusLabel:"Closed",place:"San Diego, CA",scope:"Commercial end-to-end ICT solutions for integration onto Unmanned Surface Vessels. White paper/solution brief for market research and potential follow-on prototyping.",caps:["ICT","Systems Integration","Unmanned Systems","Defense Tech","Naval"],applyUrl:"",applyLabel:"",solUrl:"https://sam.gov",restricted:false,soleSource:false,note:"Closed May 14, 2026. Watch SAM.gov for follow-on under NAVWAR CSO."},
+  {id:3,title:"Microsoft Unified Support Services",agency:"DoD / NAVOCEANO",naics:"541511",type:"Federal",typeSlug:"federal",setaside:"",solNum:"TBD — Sole Source",due:"TBD",urgent:false,closed:false,value:"TBD — 12-month FFP",status:"sole",statusLabel:"Sole Source",place:"Stennis Space Center, MS",scope:"Sole source to Microsoft Corporation for Unified Enterprise Support at Naval Oceanographic Office. Tiered/critical escalation, Power BI modeling, Data Architecture support. Sep 2026–Sep 2027.",caps:["Microsoft","Power BI","Data Architecture","Enterprise Support","M365"],applyUrl:"",applyLabel:"",solUrl:"https://sam.gov",restricted:false,soleSource:true,note:"Sole-source to Microsoft (CAGE: 60128). Not open for competition. Market intelligence only."},
+  {id:4,title:"Program & Budget Enterprise System (PBES) Support",agency:"AFMC / AFLCMC",naics:"541511",type:"Federal",typeSlug:"federal",setaside:"",solNum:"RFI Only — No solicitation issued",due:"TBD",urgent:false,closed:false,value:"TBD",status:"rfi",statusLabel:"RFI",place:"Wright-Patterson AFB, OH",scope:"Vendor capabilities for support, maintenance, and enhancement of PBES — Air Force PPBE budget formulation system. Replaced ABIDES, RAPIDS, FSDM, ETT. Supports Congressional budget reporting.",caps:["Custom Software","ERP Systems","Budget Modernization","Federal IT","Legacy Modernization"],applyUrl:"https://sam.gov",applyLabel:"Respond via SAM.gov",solUrl:"https://sam.gov",restricted:false,soleSource:false,note:"RFI only — no solicitation yet. Review attachments on SAM.gov."},
+  {id:5,title:"Info-Tech Research Group Leadership Membership",agency:"Virginia IT Agency (VITA)",naics:"541611",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"VITA CTR020395-2 / VA-180315-ITRG Amd #2",due:"Jul 11, 2026",urgent:false,closed:false,value:"TBD",status:"active",statusLabel:"Active / Open",place:"Richmond, VA",scope:"IT research and advisory: unlimited analyst calls, AI Readiness Assessment, Executive Counselor, IT vendor benchmarking, negotiation assistance for 2 contracts, unlimited IT contract review, Info-Tech Academy training.",caps:["IT Advisory","Management Consulting","AI Readiness","Research & Analysis","Training","IT Strategy"],applyUrl:"https://www.vita.virginia.gov",applyLabel:"View on VITA Portal",solUrl:"https://www.vita.virginia.gov",restricted:false,soleSource:false,note:"PoP: 7/11/2025 – 6/11/2026. Contact VITA for subcontracting opportunities."},
+  {id:6,title:"Info-Tech Research Group — VITA IT Leadership Membership (FY2025)",agency:"Virginia IT Agency (VITA)",naics:"519190",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"PO05042086 / CTR020395-2 Amd #2",due:"Jul 11, 2026",urgent:false,closed:false,value:"$148,682",status:"active",statusLabel:"Active / Open",place:"Richmond, VA",scope:"IT research and advisory membership: unlimited analyst calls, AI Readiness Assessment, dedicated Executive Counselor, vendor price benchmarking, negotiation assistance for 2 contracts, unlimited IT contract review.",caps:["IT Advisory","AI Readiness","Vendor Benchmarking","Research","Training"],applyUrl:"https://logi.cgieva.com/External/rdPage.aspx?rdReport=Public.Reports.Report9021_Data&txtNumber=PO05042086",applyLabel:"View Contract Record",solUrl:"https://logi.cgieva.com/External/rdPage.aspx?rdReport=Public.Reports.Report9021_Data&txtNumber=PO05042086",restricted:false,soleSource:false,note:"Active vehicle. Explore subcontracting or teaming opportunities."},
+  {id:7,title:"Consulting Services for Accreditation Programs",agency:"University of Maryland — Eastern Shore",naics:"541611",type:"SLED - Education",typeSlug:"sled-edu",setaside:"",solNum:"BPM057044",due:"Jun 8, 2026",urgent:false,closed:false,value:"$75,000 – $250,000",status:"active",statusLabel:"Active / Open",place:"Princess Anne, MD",scope:"ABET accreditation consulting for School of Business and Technology: project management, curriculum review, narrative editing, mock site visit prep, monthly virtual meetings through Jun 2029.",caps:["Accreditation Consulting","Program Management","Curriculum Review","Higher Education","Strategic Planning"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/67971106",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/67971106",restricted:false,soleSource:false,note:"Sol BPM057044. Due Jun 8, 2026. Term through Jun 2029 with extensions."},
+  {id:8,title:"RFI — DEQ AI Strategic Plan",agency:"Virginia Dept of Environmental Quality",naics:"541611",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"A440DEQ:120306",due:"Jun 4, 2026",urgent:false,closed:true,value:"TBD",status:"closed",statusLabel:"Closed",place:"Richmond, VA",scope:"AI strategic plan: AI tool identification/implementation, governance structure, tiered workforce training, Permit Evaluation Keys, public-facing AI services, DEQ website chatbot. Must align with VITA IT standards.",caps:["AI/ML","AI Strategy","Governance","Workforce Training","Chatbot","GovTech"],applyUrl:"",applyLabel:"",solUrl:"https://www.highergov.com/sl/contract-opportunity/67766264",restricted:false,soleSource:false,note:"Closed Jun 4, 2026. Contact Rebecca Taylor, rebecca.m.taylor@deq.virginia.gov."},
+  {id:9,title:"Yardi Consulting Services",agency:"Norfolk Redevelopment & Housing Authority",naics:"541611",type:"SLED - Local",typeSlug:"sled-local",setaside:"",solNum:"LA32NORFOLKRHA:119958",due:"May 29, 2026",urgent:false,closed:true,value:"TBD",status:"closed",statusLabel:"Closed",place:"Norfolk, VA",scope:"Yardi Voyager 7s post-implementation: system optimization, data/workflow remediation, reporting, staff training, custom development, compliance/security across 12 core modules.",caps:["Yardi Consulting","ERP Implementation","Housing Systems","Staff Training","Data Remediation"],applyUrl:"",applyLabel:"",solUrl:"https://www.highergov.com/sl/contract-opportunity/67563341",restricted:false,soleSource:false,note:"Closed May 29, 2026. Contact Robin Potts, rpotts@nrha.us."},
+  {id:10,title:"NEM 2.0 Program Design Study",agency:"Maryland Public Service Commission",naics:"541611",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM056928",due:"Jun 3, 2026",urgent:false,closed:true,value:"TBD",status:"closed",statusLabel:"Closed",place:"Baltimore, MD",scope:"NEM 2.0 tariff framework per MD Utility RELIEF Act: value stack analysis, Work Group coordination, Tariff Framework Report, Excel-based Value Stack Calculator, 6-month post-implementation support.",caps:["Energy Policy","Tariff Design","Technical Consulting","Utility","Program Design"],applyUrl:"",applyLabel:"",solUrl:"https://www.highergov.com/sl/contract-opportunity/67279863",restricted:false,soleSource:false,note:"Closed Jun 3, 2026. Contact Heather Martin, heather.martin1@maryland.gov."},
+  {id:11,title:"Comprehensive Utility Records Management Services",agency:"Maryland Dept of General Services",naics:"541611",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM056733",due:"Jun 15, 2026",urgent:false,closed:false,value:"TBD — 10-year base",status:"active",statusLabel:"Active / Open",place:"Annapolis, MD",scope:"Host/maintain web-based utility bill and energy tracking database replacing 2008 system. Bill auditing, tariff review, user training, data transition within 4 months, monthly/annual reporting across all State operations.",caps:["Utility Management","Database Hosting","Bill Auditing","SaaS Platform","Energy Tracking","Reporting"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/66849903",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/66849903",restricted:false,soleSource:false,note:"Sol BPM056733. 10-year base. MBE: 30%, VSBE: 5%. Due Jun 15, 2026."},
+  {id:12,title:"Senior ServiceNow Architect — FA5",agency:"Maryland Health Benefit Exchange",naics:"541519",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM057340 / MD78SeniorServiceNowArchitectRFR060226",due:"Jun 16, 2026",urgent:false,closed:false,value:"$180,000 – $420,000 (est.)",status:"active",statusLabel:"Active / Open",place:"Catonsville, MD",scope:"Senior ServiceNow Architect under IT Consulting IDIQ: architectural and technical support for the ServiceNow platform. Only vendors with existing MHBE Master Contract are eligible.",caps:["ServiceNow","Enterprise Architecture","ITSM","Platform Development","IDIQ"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/BPM057340",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/BPM057340",restricted:true,soleSource:false,note:"Must hold existing MHBE Master Contract. Contact Shirelle Green, shirelle.green1@maryland.gov."},
+  {id:13,title:"Box Licenses — MIA-ITS-26-002-DMS",agency:"Maryland Insurance Administration",naics:"541519",type:"SLED - State",typeSlug:"sled-state",setaside:"Small Business Reserve",solNum:"BPM057287 / MIA-ITS-26-002-DMS",due:"Jun 8, 2026",urgent:false,closed:false,value:"$90,000 – $260,000 (est.)",status:"active",statusLabel:"Active / Open",place:"Baltimore, MD",scope:"130 Box licenses for document management in new Salesforce-based ITS system: secure storage, workflow management, integrations with Microsoft Office and Adobe Pro. Single 1-year contract.",caps:["Box","Document Management","Cloud Storage","Salesforce Integration","SaaS Licensing"],applyUrl:"https://emma.maryland.gov/",applyLabel:"Apply on eMMA",solUrl:"https://emma.maryland.gov/",restricted:false,soleSource:false,note:"Small Business Reserve — certified SB only. Due Jun 8, 2026 10:00 AM. Contact Eunice Kariuki, eunice.kariuki1@maryland.gov."},
+  {id:14,title:"Senior Systems Analyst (Reports) — FA4",agency:"Maryland Health Benefit Exchange",naics:"541519",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM057342 / MD78SeniorSystemsAnalystReportsRFR060226",due:"Jun 16, 2026",urgent:false,closed:false,value:"$180,000 – $420,000 (est.)",status:"active",statusLabel:"Active / Open",place:"Catonsville, MD",scope:"Senior Systems Analyst (Reports) under IT Consulting IDIQ: planning, designing, developing, enhancing, and maintaining reports and dashboards. Must hold existing MHBE Master Contract.",caps:["Systems Analysis","Reporting","Dashboard Development","Business Intelligence","IDIQ"],applyUrl:"https://emma.maryland.gov/",applyLabel:"Apply on eMMA",solUrl:"https://emma.maryland.gov/",restricted:true,soleSource:false,note:"Must hold existing MHBE Master Contract. Due Jun 16, 2026."},
+  {id:15,title:"Website Build and Design Services — Maryland Sea Grant",agency:"University System of Maryland (Maryland Sea Grant)",naics:"541511",type:"SLED - Education",typeSlug:"sled-edu",setaside:"",solNum:"BPM057300 / USM-MDSG-RFP-2609",due:"TBD — Monitor",urgent:false,closed:false,value:"$120,000 – $450,000 (est.)",status:"active",statusLabel:"Active / Open",place:"College Park, MD",scope:"Design and build replacement for 11-year-old website (mdsg.umd.edu): improvements to navigation, functionality, accessibility, and visual design.",caps:["Web Design","Web Development","UX/UI","Accessibility","Content Management"],applyUrl:"https://emma.maryland.gov/page.aspx/en/bpm/process_manage_extranet/92011",applyLabel:"View on DemandStar",solUrl:"https://emma.maryland.gov/page.aspx/en/bpm/process_manage_extranet/92011",restricted:false,soleSource:false,note:"Response deadline not yet published — monitor DemandStar for updates."},
+  {id:16,title:"CMMC Level 2 Assessment",agency:"University of Maryland — College Park",naics:"541519",type:"SLED - Education",typeSlug:"sled-edu",setaside:"",solNum:"BPM056849 / RFP_37097-OT",due:"Jun 8, 2026",urgent:false,closed:false,value:"$120,000 – $350,000",status:"active",statusLabel:"Active / Open",place:"College Park, MD",scope:"CMMC Level 2 assessments for two Azure Government GCC High tenants. Includes gap assessment, readiness preparation, and third-party assessment (C3PAO) support.",caps:["CMMC","Cybersecurity","Azure GovCloud","Gap Assessment","C3PAO","Compliance"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfp-37097-ot-cyber-security-maturity-mo-68186626/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfp-37097-ot-cyber-security-maturity-mo-68186626/",restricted:false,soleSource:false,note:"Sol BPM056849 / RFP_37097-OT. Due Jun 8, 2026."},
+  {id:17,title:"Enterprise Cybersecurity and Monitoring Services",agency:"Universal Service Administrative Co. (USAC)",naics:"541519",type:"SLED - Local",typeSlug:"sled-local",setaside:"",solNum:"USAC Cybersecurity RFP",due:"Jun 10, 2026",urgent:false,closed:false,value:"$5,000,000 – $15,000,000",status:"active",statusLabel:"Active / Open",place:"Washington, DC",scope:"Enterprise cybersecurity and monitoring for FCC Universal Service Fund programs: threat monitoring, security operations center (SOC) services, and compliance management.",caps:["Cybersecurity","SOC","Threat Monitoring","FCC Compliance","Managed Security"],applyUrl:"https://www.usac.org",applyLabel:"View Solicitation",solUrl:"https://www.usac.org",restricted:false,soleSource:false,note:"$5M–$15M IDIQ. Due Jun 10, 2026."},
+  {id:18,title:"Security Awareness Training Platform RFI",agency:"Maryland Dept of Information Technology",naics:"541519",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM056849 (DoIT RFI)",due:"Jun 10, 2026",urgent:false,closed:false,value:"$250,000 – $1,500,000",status:"rfi",statusLabel:"RFI",place:"Annapolis, MD",scope:"Market information on Security Awareness Training platforms: role-based training, phishing simulations, compliance reporting, integration with state systems.",caps:["Security Awareness","Phishing Simulation","Cybersecurity Training","SaaS Platform","Compliance"],applyUrl:"https://emma.maryland.gov/",applyLabel:"Respond via eMMA",solUrl:"https://emma.maryland.gov/",restricted:false,soleSource:false,note:"RFI only — no solicitation yet. Due Jun 10, 2026."},
+  {id:19,title:"IT Development, Modernization & Enhancement (DME) Services",agency:"Universal Service Administrative Co. (USAC)",naics:"541512",type:"SLED - Local",typeSlug:"sled-local",setaside:"",solNum:"USAC DME RFP",due:"Jun 10, 2026",urgent:false,closed:false,value:"$12,000,000 – $45,000,000",status:"active",statusLabel:"Active / Open",place:"Washington, DC",scope:"IT modernization and enhancement for Appian-based enterprise application portfolio supporting FCC Universal Service Fund programs: development, testing, deployment, maintenance.",caps:["Appian","Low-Code Platform","IT Modernization","Enterprise Apps","DevSecOps","FCC"],applyUrl:"https://www.usac.org",applyLabel:"View Solicitation",solUrl:"https://www.usac.org",restricted:false,soleSource:false,note:"$12M–$45M. Due Jun 10, 2026. Appian experience preferred."},
+  {id:20,title:"Artificial Intelligence Routing System (AIRS)",agency:"Williamsburg-James City County Public Schools",naics:"541519",type:"SLED - Local",typeSlug:"sled-local",setaside:"",solNum:"James City County AIRS",due:"Jun 5, 2026",urgent:false,closed:false,value:"$500,000 – $2,000,000",status:"active",statusLabel:"Active / Open",place:"Williamsburg, VA",scope:"AI-powered routing system to optimize student transportation across 16 schools serving ~11,600 students. Includes route optimization, real-time tracking, and parent communication tools.",caps:["AI/ML","Route Optimization","Transportation","GovTech","Education Technology"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/va-artificial-intelligence-routing-system-66275489/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/va-artificial-intelligence-routing-system-66275489/",restricted:false,soleSource:false,note:"Due Jun 5, 2026. AI optimization required. 16 schools, ~11,600 students."},
+  {id:21,title:"Federal Worker Loan Programs — IT & Customer Support",agency:"Maryland Department of Labor",naics:"541519",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"BPM — MD Labor Federal Worker Loan",due:"Jun 23, 2026",urgent:false,closed:false,value:"$1,500,000 – $6,000,000",status:"active",statusLabel:"Active / Open",place:"Baltimore, MD",scope:"IT and customer support to build/maintain management software for Federal Worker Loan Program under Protect Our Federal Workers Act of 2025: software development, help desk, customer support.",caps:["Custom Software","Help Desk","Customer Support","IT Modernization","Loan Management"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/md-federal-worker-loan-programs-it-and-cu-68074830/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/md-federal-worker-loan-programs-it-and-cu-68074830/",restricted:false,soleSource:false,note:"Due Jun 23, 2026. New program under Protect Our Federal Workers Act of 2025."},
+  {id:22,title:"RFP #1194188 — Safety Management System",agency:"Montgomery County Government",naics:"541519",type:"SLED - Local",typeSlug:"sled-local",setaside:"",solNum:"RFP#1194188",due:"Jun 15, 2026",urgent:false,closed:false,value:"$150,000 – $900,000",status:"active",statusLabel:"Active / Open",place:"Rockville, MD",scope:"SaaS Safety Management System to unify online safety training, SDS management, and JSA/JHA documentation across County departments.",caps:["SaaS Platform","Safety Management","Training Platform","Document Management"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfp-1194188-safety-management-system-67234729/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfp-1194188-safety-management-system-67234729/",restricted:false,soleSource:false,note:"Sol RFP#1194188. Due Jun 15, 2026."},
+  {id:23,title:"Website Redesign & Hosting — Roanoke Higher Education Center",agency:"Roanoke Higher Education Authority",naics:"541511",type:"SLED - Education",typeSlug:"sled-edu",setaside:"",solNum:"VA RFP — Roanoke HEC Website",due:"Jun 22, 2026",urgent:false,closed:false,value:"$35,000 – $120,000",status:"active",statusLabel:"Active / Open",place:"Roanoke, VA",scope:"Redesign and host RHEC website: full ADA compliance, online forms, event calendars, secure hosting.",caps:["Web Design","Web Development","ADA Compliance","Hosting","CMS"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/va-rfp-website-redesign-and-hosting-for-r-68560740/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/va-rfp-website-redesign-and-hosting-for-r-68560740/",restricted:false,soleSource:false,note:"Due Jun 22, 2026. Full ADA compliance required."},
+  {id:24,title:"RFI — DIT-EPCI Project & Operational Management Platform",agency:"University of Maryland — College Park",naics:"541512",type:"SLED - Education",typeSlug:"sled-edu",setaside:"",solNum:"UMD DIT EPCI RFI",due:"Jun 17, 2026",urgent:false,closed:false,value:"$150,000 – $1,200,000",status:"rfi",statusLabel:"RFI",place:"College Park, MD",scope:"Project and operational management platform for project tracking, portfolio governance, RAID tracking, reporting, and cross-team collaboration with integration to existing tools.",caps:["Project Management","Portfolio Governance","RAID Tracking","Collaboration Platform"],applyUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfi-dit-epci-project-and-operational-m-68729978/",applyLabel:"View on HigherGov",solUrl:"https://www.highergov.com/sl/contract-opportunity/md-rfi-dit-epci-project-and-operational-m-68729978/",restricted:false,soleSource:false,note:"RFI only. Due Jun 17, 2026. Potential follow-on procurement."},
+  {id:25,title:"Help Desk Advising & CSS/FAFSA Virtual Training 2026",agency:"State Council of Higher Education for Virginia (SCHEV)",naics:"561320",type:"SLED - State",typeSlug:"sled-state",setaside:"",solNum:"SCHEV Quick Quote",due:"Jun 3, 2026",urgent:false,closed:true,value:"$150,000 – $600,000",status:"closed",statusLabel:"Closed",place:"Richmond, VA",scope:"Help desk advising and virtual training sessions for students on FAFSA and CSS financial aid for AY 2026-2027.",caps:["Help Desk","Student Advising","FAFSA","Financial Aid","Virtual Training"],applyUrl:"",applyLabel:"",solUrl:"https://www.highergov.com/sl/contract-opportunity/va-help-desk-advising-students-and-css-fafs-68560727/",restricted:false,soleSource:false,note:"Closed Jun 3, 2026. Monitor SCHEV for follow-on."}
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let activeFilter = "all";
+let activeCompany = null;
+let pendingCompany = null;
+let activeSort = "match";
+
+// ── COMPANY MODAL ─────────────────────────────────────────────
+function buildCoModal() {
+  document.getElementById("co-list").innerHTML = COMPANIES.map(co => `
+    <div class="co-option" id="co-opt-${co.id}" onclick="selectPending('${co.id}')">
+      <div class="co-opt-avatar" style="background:${co.color};color:${co.tcolor}">${co.initials}</div>
+      <div style="flex:1;min-width:0">
+        <div class="co-opt-name">${co.name}</div>
+        <div class="co-opt-caps">${co.caps}</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>`).join("");
+}
+
+function selectPending(id) {
+  pendingCompany = id;
+  document.querySelectorAll(".co-option").forEach(el => el.classList.remove("selected"));
+  document.getElementById(`co-opt-${id}`)?.classList.add("selected");
+}
+
+function openCoModal() {
+  buildCoModal();
+  if (activeCompany) selectPending(activeCompany.id);
+  document.getElementById("co-modal").classList.add("open");
+}
+function closeCoModal(e) {
+  if (e.target === document.getElementById("co-modal")) document.getElementById("co-modal").classList.remove("open");
+}
+function applyCompany() {
+  if (!pendingCompany) return;
+  activeCompany = COMPANIES.find(c => c.id === pendingCompany);
+  document.getElementById("co-modal").classList.remove("open");
+  updateCompanyUI();
+  render();
+}
+function clearCompany() {
+  activeCompany = null; pendingCompany = null;
+  updateCompanyUI();
+  render();
+}
+
+function updateCompanyUI() {
+  const banner = document.getElementById("co-banner");
+  const sortBar = document.getElementById("sort-bar");
+  const matchLegend = document.getElementById("match-legend");
+  const coBtn = document.getElementById("co-filter-btn");
+
+  if (activeCompany) {
+    banner.classList.add("visible");
+    sortBar.style.display = "flex";
+    matchLegend.style.display = "flex";
+    document.getElementById("co-banner-avatar").textContent = activeCompany.initials;
+    document.getElementById("co-banner-avatar").style.background = activeCompany.color;
+    document.getElementById("co-banner-avatar").style.color = activeCompany.tcolor;
+    document.getElementById("co-banner-name").textContent = activeCompany.name;
+    document.getElementById("co-banner-caps").textContent = activeCompany.caps;
+    coBtn.textContent = `🏢 ${activeCompany.name}`;
+    coBtn.classList.add("on");
+
+    // Compute stats
+    const scores = contracts.filter(c => !c.closed && !c.soleSource).map(c => scoreMatch(activeCompany, c).score);
+    document.getElementById("co-stat-strong").textContent = scores.filter(s => s >= 4).length;
+    document.getElementById("co-stat-mod").textContent = scores.filter(s => s === 3).length;
+    document.getElementById("co-stat-low").textContent = scores.filter(s => s <= 2).length;
+  } else {
+    banner.classList.remove("visible");
+    sortBar.style.display = "none";
+    matchLegend.style.display = "none";
+    coBtn.textContent = "🏢 Filter by Company";
+    coBtn.classList.remove("on");
+  }
+}
+
+// ── FILTER & SORT ─────────────────────────────────────────────
+function setFilter(val, btn) {
+  activeFilter = val;
+  document.querySelectorAll(".fpill:not(.company-pill)").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  render();
+}
+function setSort(val, btn) {
+  activeSort = val;
+  document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("on"));
+  btn.classList.add("on");
+  render();
+}
+
+// ── RENDER ─────────────────────────────────────────────────────
+function accentClass(s){return{federal:"accent-federal","sled-state":"accent-sled-state","sled-local":"accent-sled-local","sled-edu":"accent-sled-edu"}[s]||"accent-federal";}
+function statusClass(s){return{active:"s-active",sources:"s-sources",rfi:"s-rfi",sole:"s-sole",closed:"s-closed",presol:"s-presol"}[s]||"s-rfi";}
+function msClass(s){return`ms-${s}`;}
+function mlClass(s){return`ml-${s}`;}
+function whyClass(s){if(s>=4)return"";if(s===3)return"why-3";return"why-low";}
+function extIcon(){return`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:12px;height:12px;flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const grid = document.getElementById("grid");
+  let list = [...contracts];
+
+  // Compute scores if company selected
+  if (activeCompany) {
+    list = list.map(c => ({ ...c, _match: scoreMatch(activeCompany, c) }));
+  }
+
+  // Filter
+  list = list.filter(c => {
+    const searchable = [c.title,c.agency,c.naics,c.type,c.scope,c.caps.join(" "),c.solNum,c.statusLabel,c.place,c.value].join(" ").toLowerCase();
+    const matchSearch = !q || searchable.includes(q);
+    let matchFilter = true;
+    if (activeFilter === "Federal") matchFilter = c.typeSlug === "federal";
+    else if (activeFilter === "SLED") matchFilter = c.typeSlug.startsWith("sled");
+    else if (activeFilter === "active") matchFilter = !c.closed && !c.soleSource && c.status !== "sole";
+    else if (activeFilter === "urgent") matchFilter = c.urgent;
+    else if (activeFilter === "closed") matchFilter = c.closed;
+    return matchSearch && matchFilter;
+  });
+
+  // Sort
+  if (activeCompany) {
+    if (activeSort === "match") list.sort((a,b) => (b._match?.score||0) - (a._match?.score||0));
+    else if (activeSort === "due") list.sort((a,b) => {
+      const da = new Date(a.due.replace("TBD","9999")); const db = new Date(b.due.replace("TBD","9999"));
+      return da - db;
+    });
+    else if (activeSort === "value") list.sort((a,b) => {
+      const va = parseFloat((a.value||"0").replace(/[^0-9.]/g,""))||0;
+      const vb = parseFloat((b.value||"0").replace(/[^0-9.]/g,""))||0;
+      return vb - va;
+    });
+  }
+
+  let html = "";
+  list.forEach((c, idx) => {
+    const dueClass = c.urgent ? "mp-due-urgent" : "mp-due";
+    const cardClass = `card${c.closed ? " closed-card" : ""}`;
+    const match = c._match;
+    const showMatch = !!activeCompany && !!match;
+
+    html += `
+    <div class="${cardClass}" style="animation-delay:${(idx%12)*.025}s">
+      <div class="card-accent ${accentClass(c.typeSlug)}"></div>
+      ${showMatch ? `<div class="match-ribbon visible">
+        <div class="match-score ${msClass(match.score)}">${match.score}</div>
+      </div>` : ""}
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-left">
+            <div class="card-num">#${c.id} &nbsp;·&nbsp; ${c.typeSlug.replace("sled-","SLED — ").replace("federal","Federal").toUpperCase()}</div>
+            <div class="card-title">${c.title}</div>
+            <div class="card-agency">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              ${c.agency}${c.place && c.place !== "TBD" ? ` &nbsp;·&nbsp; ${c.place}` : ""}
+            </div>
+          </div>
+          <div class="card-right">
+            <span class="status-badge ${statusClass(c.status)}">${c.statusLabel}</span>
+            <span class="sol-num" title="Sol #">${c.solNum}</span>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span class="mpill mp-naics">NAICS ${c.naics}</span>
+          <span class="mpill mp-type">${c.type}</span>
+          ${c.setaside ? `<span class="mpill mp-sb">${c.setaside}</span>` : ""}
+          ${c.due !== "TBD" && !c.due.includes("Monitor") ? `<span class="mpill ${dueClass}"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Due ${c.due}${c.urgent ? " — URGENT" : ""}</span>` : `<span class="mpill mp-type">Due: ${c.due}</span>`}
+          ${c.value && c.value !== "TBD" ? `<span class="mpill mp-value">${c.value}</span>` : ""}
+        </div>
+        <div class="scope-text"><strong>Scope:</strong> ${c.scope}</div>
+        <div class="caps-row">${c.caps.map(t => `<span class="cap-tag">${t}</span>`).join("")}</div>
+      </div>
+      ${showMatch ? `<div class="match-why visible ${whyClass(match.score)}">${match.why}</div>` : ""}
+      ${c.soleSource ? `<div class="notice-banner nb-sole"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Sole-source — not open for competition. Market intelligence only.</div>` : ""}
+      ${c.restricted ? `<div class="notice-banner nb-restricted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Restricted — must hold existing Master Contract to be eligible.</div>` : ""}
+      ${c.closed ? `<div class="notice-banner nb-closed"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Deadline passed. Listed for market intelligence and follow-on tracking.</div>` : ""}
+      <div class="card-footer">
+        <div class="footer-note">${c.note}</div>
+        <div class="footer-actions">
+          ${c.solUrl ? `<a href="${c.solUrl}" target="_blank" class="btn-sol"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Source</a>` : ""}
+          ${!c.soleSource && !c.closed && c.applyUrl ? `<a href="${c.applyUrl}" target="_blank" class="btn-apply">${c.applyLabel} ${extIcon()}</a>` : ""}
+          ${c.closed ? `<span class="btn-apply closed-btn">Closed</span>` : ""}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  if (!list.length) html = `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><p>No contracts match your search or filters.</p></div>`;
+  grid.innerHTML = html;
+  document.getElementById("rcount").textContent = `Showing ${list.length} of ${contracts.length}`;
+
+  const open = contracts.filter(c => !c.closed && !c.soleSource).length;
+  document.getElementById("stat-total").textContent = contracts.length;
+  document.getElementById("stat-open").textContent = open;
+  document.getElementById("stat-fed").textContent = contracts.filter(c => c.typeSlug === "federal").length;
+  document.getElementById("stat-sled").textContent = contracts.filter(c => c.typeSlug.startsWith("sled")).length;
+}
+
+render();
+</script>
+</body>
+</html>
